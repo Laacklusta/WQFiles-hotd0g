@@ -2,7 +2,8 @@
 
 This directory records the security-research boundary between WQ Files' existing
 worse_query backend and the publicly described hotd0g issue. It is deliberately
-not an exploit implementation and is not compiled into the app.
+not an exploit implementation. A small sanitized observation recorder is compiled
+into the app for controlled, researcher-owned test fixtures.
 
 ## Current application architecture
 
@@ -53,6 +54,14 @@ Never use another person's data or production app data as a test fixture.
 
 ## Build impact
 
-This documentation-only change does not modify the app target, build scripts,
-entitlements, access implementation, or release artifacts. Existing tests should
-behave exactly as before.
+`WQHotd0gResearch.h/.m` provide a bounded, in-memory observation recorder. It
+accepts only enumerated test stages/outcomes, numeric status codes, and opaque
+fixture labels containing ASCII letters, digits, hyphens, and underscores. It
+rejects path-like labels, stores no bookmark data or file contents, and retains
+at most 128 records. It does not contact iOS services, resolve bookmarks, request
+sandbox extensions, or perform filesystem operations.
+
+The source is included in the app's Objective-C build and iOS link-check source
+lists. `tests/WQHotd0gResearchTests.m` is included in the host regression runner.
+The production `WQAccess.m`, entitlements, and browser behavior remain unchanged.
+The test suite and IPA build still need to run on a macOS machine with Xcode.
