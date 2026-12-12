@@ -1,0 +1,24 @@
+name: Research regression tests
+
+on:
+  push:
+    branches:
+      - research/hotd0g-safe-integration
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  macos-regression:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Select Xcode
+        run: xcodebuild -version
+      - name: Run complete regression suite
+        run: bash tests/run_all_tests.sh
