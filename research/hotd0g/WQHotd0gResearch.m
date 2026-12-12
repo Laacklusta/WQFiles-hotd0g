@@ -25,7 +25,7 @@ static NSString *WQHotd0gResearchFixtureLabel(NSString *value)
 void WQHotd0gResearchRecord(WQHotd0gResearchStage stage,
                             WQHotd0gResearchOutcome outcome,
                             NSInteger statusCode,
-                            NSString *fixtureIdentifier)
+                            NSString * _Nullable fixtureIdentifier)
 {
     if (stage < WQHotd0gResearchStageServiceDiscovery || stage > WQHotd0gResearchStageFixtureWrite ||
         outcome < WQHotd0gResearchOutcomeNotRun || outcome > WQHotd0gResearchOutcomeFailed) return;
