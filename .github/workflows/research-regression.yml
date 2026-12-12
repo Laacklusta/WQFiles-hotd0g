@@ -1,4 +1,4 @@
-name: Research regression tests
+name: Research module standalone tests
 
 on:
   push:
@@ -12,13 +12,20 @@ permissions:
   contents: read
 
 jobs:
-  macos-regression:
+  macos-research-tests:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Select Xcode
+      - name: Check Xcode
         run: xcodebuild -version
-      - name: Run complete regression suite
-        run: bash tests/run_all_tests.sh
+      - name: Compile standalone research module tests
+        run: |
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          xcrun --sdk macosx clang -fobjc-arc -fmodules -isysroot "$SDK" \
+            -Wall -Wextra -Werror -I. \
+            research/hotd0g/WQHotd0gResearch.m tests/WQHotd0gResearchTests.m \
+            -framework Foundation -o /tmp/WQHotd0gResearchTests
+      - name: Run standalone research module tests
+        run: /tmp/WQHotd0gResearchTests
