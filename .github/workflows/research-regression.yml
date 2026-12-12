@@ -1,0 +1,31 @@
+name: Research module standalone tests
+
+on:
+  push:
+    branches:
+      - research/hotd0g-safe-integration
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  macos-research-tests:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Check Xcode
+        run: xcodebuild -version
+      - name: Compile standalone research module tests
+        run: |
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          xcrun --sdk macosx clang -fobjc-arc -fmodules -isysroot "$SDK" \
+            -Wall -Wextra -Werror -I. \
+            research/hotd0g/WQHotd0gResearch.m tests/WQHotd0gResearchTests.m \
+            -framework Foundation -o /tmp/WQHotd0gResearchTests
+      - name: Run standalone research module tests
+        run: /tmp/WQHotd0gResearchTests
