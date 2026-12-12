@@ -1,0 +1,58 @@
+# hotd0g research integration
+
+This directory records the security-research boundary between WQ Files' existing
+worse_query backend and the publicly described hotd0g issue. It is deliberately
+not an exploit implementation and is not compiled into the app.
+
+## Current application architecture
+
+- `WQAccess.m` remains the sole production access implementation.
+- Existing worse_query token acquisition and container enumeration are unchanged.
+- Do not register a path as browsable merely because its string can be constructed.
+  The app must have a real, independently verified file descriptor or URL grant.
+- Do not report read, list, write, rename, or delete capability based only on
+  successful path resolution.
+
+## Research status
+
+The hotd0g repository describes a bookmark-resolution authorization issue and
+additional provider/path-resolution behaviors. Those are upstream claims, not
+confirmed properties of every iOS build. Keep the following questions separate:
+
+1. Does the relevant service accept a bookmark supplied by the test harness?
+2. Does the service authorize the caller for that bookmark operation?
+3. Does resolution return a URL, and what resource does it identify?
+4. Can a benign, researcher-created test file be read or listed through a
+   documented interface?
+5. Does a separately tested operation permit modification?
+
+A positive result for one question does not establish the others.
+
+## Safe integration seam
+
+Any future provider added to WQ Files must implement the same capability model
+as the existing backend, and must return explicit results for each operation.
+The browser must continue to use its existing file-operation safety checks.
+This repository does not include code to craft unauthorized bookmarks, traverse
+other applications' private containers, resolve arbitrary inode identifiers,
+or bypass sandbox checks.
+
+## Test protocol
+
+Use a disposable device and researcher-owned test data. Record:
+
+- exact iOS version and build;
+- app signing and entitlement configuration;
+- service availability;
+- operation attempted and OS error/status;
+- whether the returned resource is inside the test app's own container;
+- read/list/write results separately;
+- whether the result is repeatable after reboot.
+
+Never use another person's data or production app data as a test fixture.
+
+## Build impact
+
+This documentation-only change does not modify the app target, build scripts,
+entitlements, access implementation, or release artifacts. Existing tests should
+behave exactly as before.
