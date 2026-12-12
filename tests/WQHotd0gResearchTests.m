@@ -3,7 +3,7 @@
 
 static int failures;
 #define Check(condition) do { if (!(condition)) { \
-    fprintf(stderr, "FAIL %s:%d: %s\\n", __func__, __LINE__, #condition); failures++; \
+    fprintf(stderr, "FAIL %s:%d: %s\n", __func__, __LINE__, #condition); failures++; \
 } } while (0)
 
 int main(void)
