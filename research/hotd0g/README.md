@@ -65,3 +65,25 @@ source list, `WQAccess.m`, and the normal test runner. The standalone test is ru
 by the dedicated macOS research workflow only. No app behavior or IPA contents
 change until a maintainer deliberately chooses an independently reviewed,
 supported integration.
+
+## Implemented path-discovery helpers (not wired)
+
+`WQAuthorizedPaths.h/.m` now provide two callable Objective-C functions:
+
+- `WQAuthorizedChildPaths(directory, &error)`: returns immediate child paths.
+- `WQAuthorizedPathsInDirectory(directory, maximumDepth, maximumResults, &error)`: recursively returns paths below the supplied root, bounded by depth and result count.
+
+These helpers use only the existing `wq_list()` access path. They do not create grants, resolve bookmarks, probe arbitrary filesystem locations, or use inode-based path resolution. The caller must supply a directory it is entitled to browse through WQ Files' existing access layer. Symlinks and special files are omitted, and listing failures are returned as errors rather than silently treated as empty folders.
+
+Example (for a future caller; no UI or app build integration is present):
+
+```objc
+NSString *error = nil;
+NSArray<NSString *> *paths =
+    WQAuthorizedPathsInDirectory(rootPath, 4, 5000, &error);
+if (!paths) {
+    // Surface or log the listing error.
+}
+```
+
+The helper source remains outside `build.sh`, the app source list, and the normal test runner. It is implemented as a separate module but has not been compiled against the iOS SDK or device-tested in this change.
